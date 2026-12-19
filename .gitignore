@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+.DS_Store
+output/
+editions/*/licensed/
+editions/*/bbc/

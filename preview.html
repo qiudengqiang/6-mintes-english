@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>$title</title>
+<style>
+ *{box-sizing:border-box}
+ :root{--ink:#193b33;--pine:#135e50;--line:#dbe2dc;--muted:#526761}
+ body{margin:0;background:#f6f5f0;color:var(--ink);line-height:1.65}
+ .top,h1,.byline,.audio,aside{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+ .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 auto 28px;padding:18px 0;border-bottom:1px solid #cad5cb}
+ .top strong{font-size:19px;letter-spacing:.12em}
+ .top small{color:var(--muted);font-weight:500;letter-spacing:.03em}
+ .wrap{width:min(1050px,94%);margin:auto}
+ main{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:32px;align-items:start;padding-bottom:60px}
+ article,aside{min-width:0}
+ article{padding:clamp(20px,4vw,45px);background:white;border:1px solid #e6e7df;border-radius:8px;overflow-wrap:anywhere}
+ h1{line-height:1.4;font-size:clamp(23px,2.1vw,28px);font-weight:650;letter-spacing:.01em;margin:0 0 10px;color:#162a25;text-wrap:balance}
+ .byline{font-size:14px;color:var(--muted);margin:0 0 26px}
+ .audio{background:#eff6f2;border-radius:6px;padding:14px 16px 10px;color:var(--pine);font-size:14px;font-weight:600}
+ audio{display:block;width:100%;height:42px;margin-top:9px}
+ aside{position:sticky;top:18px}
+ .controls{background:white;border:1px solid var(--line);padding:20px;border-radius:8px}
+ img{display:block;width:100%;border-radius:4px}
+ .controls h2{margin:0 0 14px;font-size:17px}
+ .controls p{font-size:14px;margin:10px 0 14px;color:var(--muted)}
+ #summary{white-space:pre-line;overflow-wrap:anywhere}
+ .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ button,.download{cursor:pointer;border:1px solid #cddbd3;background:white;color:var(--pine);line-height:1.6;font-size:14px;padding:8px 0;border-radius:5px;font-weight:550}
+ button:hover,.download:hover{background:#e9f4ee}
+ #copy{grid-column:1/-1;background:var(--pine);color:white;border:0;padding:11px 0;font-size:15px}
+ #copy:hover{background:#0b4a3e}
+ .assets,.sources{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap;font-size:14px;align-items:center}
+ .download{flex:1;text-align:center;padding:7px 0;text-decoration:none}
+ a{color:var(--pine);text-underline-offset:3px}
+ .sources{font-size:13px;color:var(--muted);gap:10px}
+ .sources a{text-decoration:none}
+ #status{color:var(--pine);min-height:1.6em;font-size:13px;margin:5px 0 0}
+ .steps{font-size:14px;line-height:1.8;color:var(--muted);margin:15px 1px}
+ #url{display:none}
+ button:focus-visible,a:focus-visible{outline:3px solid #bc7224;outline-offset:2px}
+ @media(max-width:800px){
+   .wrap{width:min(100%,650px)}.top{padding:13px 18px;margin:0;gap:8px}
+   .top strong{font-size:16px}.top small{font-size:12px}
+   main{display:flex;flex-direction:column;gap:0}article{border:0;width:100%;border-radius:0}
+   aside{position:static;order:-1;width:100%;padding:14px 16px}
+   .controls{padding:13px 16px}.controls img,.controls h2,.steps{display:none}
+   .controls p{margin-top:0;font-size:13px}
+   #copy{font-size:14px;padding:7px 0}button,.download{font-size:13px}
+   #status:empty{display:none}
+ }
+ @media print{
+   .top,aside,.audio{display:none}
+   main,article{display:block;border:0;padding:0}
+   h2{break-after:avoid}
+ }
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><strong>六分钟英语</strong><small>$day　 /　 双语听读</small></header>
+ <main>
+  <article>
+   <h1 id="title">$title</h1>
+   <p class="byline">六分钟英语　　 $kind</p>
+   <div class="audio">听力音频<audio controls preload="metadata" src="audio.mp3" aria-label="本期听力"></audio></div>
+   <section id="body">$body</section>
+  </article>
+  <aside>
+   <div class="controls">
+    <h2>本期素材</h2>
+    $cover
+    <p id="summary">$summary</p>
+    <div class="grid">
+     <button data-copy="title">复制标题</button><button data-copy="summary">复制摘要</button>
+     <button data-copy="body" id="copy">复制正文</button>
+    </div>
+    <div class="assets">$save_cover<a class="download" href="audio.mp3" download>保存 MP3</a></div>
+    <div role="status" id="status" aria-live="polite"></div>
+    <div class="sources">BBC $resources</div>
+   </div>
+   <p class="steps">将正文粘贴到公众号编辑器，单独上传音频，保存草稿后用手机微信预览。$use_note</p>
+   <span id="url">$url</span>
+   <button data-copy="url" style="width:100%;margin-top:4px">复制 BBC 原文链接</button>
+  </aside>
+ </main>
+</div>
+<script>
+ const result = document.getElementById("status");
+
+ function plainText(body) {
+   const draft = body.cloneNode(true);
+   draft.querySelectorAll("br").forEach(br => br.replaceWith("\n"));
+   return [...draft.querySelectorAll("p")].map(p => p.textContent).join("\n");
+ }
+
+ async function copyPart(id) {
+   const node = document.getElementById(id);
+   const rich = id === "body";
+   const html = rich ? node.innerHTML : "";
+   const text = rich ? plainText(node) : node.textContent;
+   try {
+     if (rich) {
+       const item = new ClipboardItem({
+         "text/html":new Blob([html], {type:"text/html"}),
+         "text/plain":new Blob([text], {type:"text/plain"})
+       });
+       await navigator.clipboard.write([item]);
+     } else {
+       await navigator.clipboard.writeText(text);
+     }
+   } catch {
+     // 兼容不支持 ClipboardItem 的浏览器。
+     let ok = false;
+     const write = event => {
+       if (!event.clipboardData) return;
+       event.preventDefault();
+       event.clipboardData.setData("text/plain", text);
+       if (rich) event.clipboardData.setData("text/html", html);
+       ok = true;
+     };
+     document.addEventListener("copy", write);
+     try {ok = document.execCommand("copy") && ok} catch {ok = false}
+     finally {document.removeEventListener("copy", write)}
+     if (!ok) {
+       if (id === "url") node.style.cssText = "display:block;overflow-wrap:anywhere";
+       const selection = window.getSelection();
+       const range = document.createRange();
+       range.selectNodeContents(node);
+       selection.removeAllRanges();
+       selection.addRange(range);
+       result.textContent = "已选中，请按 ⌘C 或 Ctrl+C 手动复制。";
+       return;
+     }
+   }
+   result.textContent = rich ? "已复制中英文对照正文和重点词汇。" : "已复制到剪贴板。";
+ }
+ document.querySelectorAll("[data-copy]").forEach(button => {
+   button.addEventListener("click", () => copyPart(button.dataset.copy));
+ });
+</script>
+</body>
+</html>
